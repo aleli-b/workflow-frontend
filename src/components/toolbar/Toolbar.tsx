@@ -13,7 +13,7 @@ export default function Toolbar() {
                 setEdges([]);
             }}>Reset</Button>
             <Button onClick={() => {
-                setNodes([...nodes, { id: `n${nodes.length + 1}`, position: { x: 0, y: 200 }, data: { label: `Node ${nodes.length + 1}` } }]);
+                setNodes([...nodes, { id: `n${nodes.length + 1}`, position: { x: 0, y: nodes.length * 100 }, data: { label: `Node ${nodes.length + 1}` } }]);
             }}>Add Node</Button>
         </div>
     );
