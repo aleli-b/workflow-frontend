@@ -6,6 +6,8 @@ export default function Toolbar() {
     const setEdges = useCanvasStore((s) => s.setEdges);
     const nodes = useCanvasStore((s) => s.nodes);
 
+    console.log(nodes);
+
     return (
         <div>
             <Button onClick={() => {
