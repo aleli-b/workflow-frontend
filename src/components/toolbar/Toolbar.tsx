@@ -1,8 +1,12 @@
 import { Trash2Icon } from "lucide-react";
 import { useCanvasStore } from "../../stores/canvasStore";
+import { useAuthStore } from "../../stores/authStore";
 import { Button } from "../ui/button";
 
 export default function Toolbar() {
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
+
   const setNodes = useCanvasStore((s) => s.setNodes);
   const setEdges = useCanvasStore((s) => s.setEdges);
   const deleteNode = useCanvasStore((s) => s.deleteNode);
@@ -46,6 +50,12 @@ export default function Toolbar() {
           }}
         >
           Add Node
+        </Button>
+        <p>
+          {user?.username}
+        </p>
+        <Button onClick={logout}>
+          Logout
         </Button>
       </div>
     </div>
