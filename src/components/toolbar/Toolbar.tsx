@@ -1,16 +1,17 @@
 import { Trash2Icon } from "lucide-react";
-import { useCanvasStore } from "../../stores/canvasStore";
-import { useAuthStore } from "../../stores/authStore";
-import { Button } from "../ui/button";
+import { Button } from "@/components/ui/button";
+import { useAuthStore } from "@/stores/authStore";
+import { useCanvasStore } from "@/stores/canvasStore";
 
 export default function Toolbar() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
-  const setNodes = useCanvasStore((s) => s.setNodes);
-  const setEdges = useCanvasStore((s) => s.setEdges);
-  const deleteNode = useCanvasStore((s) => s.deleteNode);
   const nodes = useCanvasStore((s) => s.nodes);
+  const error = useCanvasStore((s) => s.error);
+  const addNode = useCanvasStore((s) => s.addNode);
+  const deleteNodes = useCanvasStore((s) => s.deleteNodes);
+  const clearError = useCanvasStore((s) => s.clearError);
 
   const selected = nodes.filter((node) => node.selected);
 
@@ -21,42 +22,38 @@ export default function Toolbar() {
           ? selected.map((node) => (
               <div key={node.id} className="flex items-center gap-2">
                 <p>{node.data.label as string}</p>
-                <Button className="p-2 rounded-full" onClick={() => deleteNode(node.id)}>
+                <Button
+                  className="p-2 rounded-full"
+                  onClick={() => deleteNodes([node])}
+                >
                   <Trash2Icon />
                 </Button>
               </div>
             ))
           : "No nodes selected"}
       </div>
-      <div>
+
+      <div className="flex flex-col gap-2">
+        {error && (
+          <button
+            type="button"
+            onClick={clearError}
+            className="text-left text-sm text-destructive"
+            title="Dismiss"
+          >
+            {error}
+          </button>
+        )}
+        <Button onClick={() => addNode()}>Add Node</Button>
         <Button
-          onClick={() => {
-            setNodes([]);
-            setEdges([]);
-          }}
+          variant="outline"
+          disabled={nodes.length === 0}
+          onClick={() => deleteNodes(nodes)}
         >
-          Reset
+          Clear all
         </Button>
-        <Button
-          onClick={() => {
-            setNodes([
-              ...nodes,
-              {
-                id: `n${nodes.length + 1}`,
-                position: { x: 0, y: nodes.length * 100 },
-                data: { label: `Node ${nodes.length + 1}` },
-              },
-            ]);
-          }}
-        >
-          Add Node
-        </Button>
-        <p>
-          {user?.username}
-        </p>
-        <Button onClick={logout}>
-          Logout
-        </Button>
+        <p>{user?.username}</p>
+        <Button onClick={logout}>Logout</Button>
       </div>
     </div>
   );
