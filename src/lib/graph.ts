@@ -1,5 +1,55 @@
 import type { Edge, Node } from "@xyflow/react";
 
+export type NodeKind = "log" | "delay" | "http";
+
+export const NODE_DEFAULTS: Record<
+  NodeKind,
+  { label: string; config: Record<string, unknown> }
+> = {
+  log: { label: "Log", config: { message: "Hello" } },
+  delay: { label: "Delay", config: { seconds: 1 } },
+  http: { label: "HTTP", config: { method: "GET", url: "https://example.com" } },
+};
+
+export const NODE_KINDS = Object.keys(NODE_DEFAULTS) as NodeKind[];
+
+export type ExecutionStatus = "pending" | "running" | "success" | "failed";
+
+export type NodeRunStatus = "started" | "success" | "failed" | "skipped";
+
+export interface NodeRun {
+  id: string;
+  node_id: string;
+  attempt: number;
+  status: NodeRunStatus;
+  started_at: string;
+  finished_at: string | null;
+  duration_ms: number | null;
+  output: Record<string, unknown> | null;
+  error: string | null;
+}
+
+export interface Execution {
+  id: string;
+  pipeline_id: string;
+  triggered_by: string | null;
+  status: ExecutionStatus;
+  started_at: string | null;
+  finished_at: string | null;
+  total_duration_ms: number | null;
+  created_at: string;
+  node_executions?: NodeRun[];
+  error?: string | null;
+}
+
+export interface LogLine {
+  id: number;
+  node_id: string | null;
+  level: string;
+  message: string;
+  created_at: string;
+}
+
 export interface Pipeline {
   id: string;
   name: string;

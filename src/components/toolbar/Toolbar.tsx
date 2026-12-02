@@ -1,36 +1,44 @@
-import { Trash2Icon } from "lucide-react";
+import { PlayIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { NODE_ICONS } from "@/components/nodes/nodeMeta";
+import { NODE_DEFAULTS, NODE_KINDS } from "@/lib/graph";
 import { useAuthStore } from "@/stores/authStore";
 import { useCanvasStore } from "@/stores/canvasStore";
+import { useExecutionStore } from "@/stores/executionStore";
 
 export default function Toolbar() {
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
 
   const nodes = useCanvasStore((s) => s.nodes);
+  const pipelineId = useCanvasStore((s) => s.pipelineId);
   const error = useCanvasStore((s) => s.error);
   const addNode = useCanvasStore((s) => s.addNode);
   const deleteNodes = useCanvasStore((s) => s.deleteNodes);
   const clearError = useCanvasStore((s) => s.clearError);
 
-  const selected = nodes.filter((node) => node.selected);
+  const running = useExecutionStore((s) => s.running);
+  const run = useExecutionStore((s) => s.run);
 
   return (
-    <div className="flex flex-col justify-between gap-2 p-2 border-r">
-      <div>
-        {selected.length > 0
-          ? selected.map((node) => (
-              <div key={node.id} className="flex items-center gap-2">
-                <p>{node.data.label as string}</p>
-                <Button
-                  className="p-2 rounded-full"
-                  onClick={() => deleteNodes([node])}
-                >
-                  <Trash2Icon />
-                </Button>
-              </div>
-            ))
-          : "No nodes selected"}
+    <div className="flex w-48 flex-col justify-between gap-2 border-r p-2">
+      <div className="flex flex-col gap-2">
+        <p className="text-xs font-medium uppercase text-muted-foreground">
+          Add node
+        </p>
+        {NODE_KINDS.map((kind) => {
+          const Icon = NODE_ICONS[kind];
+          return (
+            <Button
+              key={kind}
+              variant="outline"
+              disabled={running}
+              onClick={() => addNode(kind)}
+            >
+              <Icon /> {NODE_DEFAULTS[kind].label}
+            </Button>
+          );
+        })}
       </div>
 
       <div className="flex flex-col gap-2">
@@ -44,10 +52,15 @@ export default function Toolbar() {
             {error}
           </button>
         )}
-        <Button onClick={() => addNode()}>Add Node</Button>
+        <Button
+          disabled={running || !pipelineId || nodes.length === 0}
+          onClick={() => pipelineId && run(pipelineId)}
+        >
+          <PlayIcon /> {running ? "Running…" : "Run"}
+        </Button>
         <Button
           variant="outline"
-          disabled={nodes.length === 0}
+          disabled={nodes.length === 0 || running}
           onClick={() => deleteNodes(nodes)}
         >
           Clear all
