@@ -13,7 +13,7 @@ const RUN_BORDER: Record<NodeRunStatus, string> = {
 
 export default function WorkflowNode({ id, type, data, selected }: NodeProps) {
   const run = useExecutionStore((s) =>
-    s.execution?.node_executions?.find((n) => n.node_id === id),
+    s.execution?.node_executions?.findLast((n) => n.node_id === id),
   );
   const active = useExecutionStore(
     (s) =>
