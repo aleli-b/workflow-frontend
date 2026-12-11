@@ -16,7 +16,7 @@ export const NODE_KINDS = Object.keys(NODE_DEFAULTS) as NodeKind[];
 export type ExecutionStatus =
   | "pending" | "running" | "cancelling" | "success" | "failed" | "cancelled";
 
-export type NodeRunStatus = "started" | "success" | "failed" | "skipped" | "cancelled";;
+export type NodeRunStatus = "started" | "success" | "failed" | "skipped" | "cancelled";
 
 export interface NodeRun {
   id: string;
@@ -38,6 +38,7 @@ export interface Execution {
   started_at: string | null;
   finished_at: string | null;
   total_duration_ms: number | null;
+  pipeline_version?: number | null;
   created_at: string;
   node_executions?: NodeRun[];
   error?: string | null;
@@ -74,6 +75,40 @@ export interface ApiEdge {
   id: string;
   source: string;
   target: string;
+}
+
+export interface PipelineStats {
+  pipeline_id: string;
+  total_runs: number;
+  success_rate: number | null;
+  median_duration_ms: number | null;
+  rolling_avg_duration_ms: number | null;
+  last_run_at: string | null;
+}
+
+export interface PipelineVersion {
+  id: string;
+  version: number;
+  created_by: string | null;
+  created_at: string;
+}
+
+export interface VersionSnapshot {
+  nodes: ApiNode[];
+  edges: ApiEdge[];
+}
+
+export interface DiffSection<T> {
+  added: T[];
+  removed: T[];
+  modified: { id: string; fields: string[]; before: T; after: T }[];
+}
+
+export interface VersionDiff {
+  from: number;
+  to: number;
+  nodes: DiffSection<ApiNode>;
+  edges: DiffSection<ApiEdge>;
 }
 
 export const toFlowNode = (n: ApiNode): Node => ({

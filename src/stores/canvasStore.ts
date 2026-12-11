@@ -24,6 +24,7 @@ type Status = "idle" | "loading" | "ready" | "error";
 
 interface CanvasStore {
   pipelineId: string | null;
+  pipelineName: string | null;
   status: Status;
   error: string | null;
   nodes: Node[];
@@ -76,6 +77,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => {
       if (gen !== generation) return;
       set({
         pipelineId: pipeline.id,
+        pipelineName: pipeline.name,
         nodes: nodes.map(toFlowNode),
         edges: edges.map(toFlowEdge),
         status: "ready",
@@ -88,6 +90,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => {
 
   return {
     pipelineId: null,
+    pipelineName: null,
     status: "idle",
     error: null,
     nodes: [],
@@ -105,6 +108,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => {
       loading = null;
       set({
         pipelineId: null,
+        pipelineName: null,
         nodes: [],
         edges: [],
         status: "idle",
@@ -123,7 +127,7 @@ export const useCanvasStore = create<CanvasStore>((set, get) => {
       const { pipelineId, nodes } = get();
       if (!pipelineId) return;
       const y = nodes.length
-        ? Math.max(...nodes.map((n) => n.position.y)) + 100
+        ? Math.max(...nodes.map((n) => n.position.y)) + 120
         : 0;
       const { label, config } = NODE_DEFAULTS[kind];
       try {

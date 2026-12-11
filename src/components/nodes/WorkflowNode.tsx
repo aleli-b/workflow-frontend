@@ -1,50 +1,62 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
+import { StatusIcon } from "@/components/run/StatusBadge";
+import { STATUS, TONE_BORDER } from "@/components/run/status";
+import { formatDuration } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { NodeKind, NodeRunStatus } from "@/lib/graph";
 import { useExecutionStore } from "@/stores/executionStore";
-import { NODE_ICONS } from "./nodeMeta";
+import { describeConfig, metaOf } from "./nodeMeta";
 
-const RUN_BORDER: Record<NodeRunStatus, string> = {
-  started: "border-blue-500",
-  success: "border-green-500",
-  failed: "border-red-500",
-  skipped: "border-muted-foreground opacity-60",
-  cancelled: "border-amber-500",
-};
+const HANDLE_CLASS =
+  "size-2.5! border-2! border-background! bg-muted-foreground/60!";
 
 export default function WorkflowNode({ id, type, data, selected }: NodeProps) {
   const run = useExecutionStore((s) =>
     s.execution?.node_executions?.findLast((n) => n.node_id === id),
   );
-  const active = useExecutionStore((s) =>
-    ["pending", "running", "cancelling"].includes(s.execution?.status ?? ""),
-  );
-  const Icon = NODE_ICONS[type as NodeKind];
+  const waiting = useExecutionStore((s) => s.running);
+  const { icon: Icon, chip } = metaOf(type);
+  const { label, config } = data as {
+    label: string;
+    config: Record<string, unknown>;
+  };
 
   return (
     <div
       className={cn(
-        "rounded-md border-2 bg-card px-3 py-2 text-sm shadow-sm",
+        "w-56 rounded-xl border-2 bg-card shadow-sm transition-[border-color,box-shadow,opacity]",
         run
-          ? RUN_BORDER[run.status]
-          : active
-            ? "border-dashed border-muted-foreground"
+          ? TONE_BORDER[STATUS[run.status].tone]
+          : waiting
+            ? "border-dashed border-muted-foreground/30"
             : "border-border",
-        selected && "ring-2 ring-ring",
+        selected && "ring-4 ring-primary/10",
+        selected && !run && "border-primary/60",
       )}
     >
-      <Handle type="target" position={Position.Top} />
-      <div className="flex items-center gap-2">
-        {Icon && <Icon className="size-4" />}
-        <span>{data.label as string}</span>
+      <Handle type="target" position={Position.Top} className={HANDLE_CLASS} />
+      <div className="flex items-center gap-2.5 p-3">
+        <div className={cn("grid size-8 shrink-0 place-items-center rounded-lg", chip)}>
+          <Icon className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium">{label}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {describeConfig(type, config)}
+          </p>
+        </div>
+        {run && <StatusIcon status={run.status} />}
       </div>
-      {run && (
-        <p className="text-xs text-muted-foreground">
-          {run.status}
-          {run.duration_ms != null && ` · ${run.duration_ms}ms`}
-        </p>
+      {run && (run.duration_ms != null || run.error) && (
+        <div className="flex items-center justify-between gap-2 border-t px-3 py-1.5 text-[11px] text-muted-foreground">
+          <span className="truncate">{run.error ?? STATUS[run.status].label}</span>
+          {run.duration_ms != null && (
+            <span className="shrink-0 tabular-nums">
+              {formatDuration(run.duration_ms)}
+            </span>
+          )}
+        </div>
       )}
-      <Handle type="source" position={Position.Bottom} />
+      <Handle type="source" position={Position.Bottom} className={HANDLE_CLASS} />
     </div>
   );
 }
