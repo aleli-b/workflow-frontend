@@ -13,7 +13,7 @@ const STALE_MS = 15 * 60 * 1000; // matches STALE_AFTER on the backend
 const messageOf = (e: unknown) =>
   e instanceof Error ? e.message : "Something went wrong";
 const isActive = (e: Execution) =>
-  e.status === "pending" || e.status === "running";
+  e.status === "pending" || e.status === "running" || e.status === "cancelling";
 const isFresh = (e: Execution) =>
   Date.now() - Date.parse(e.created_at) < STALE_MS;
 
@@ -69,6 +69,7 @@ interface ExecutionStore {
   error: string | null;
   run: (pipelineId: string) => Promise<void>;
   resume: (pipelineId: string) => Promise<void>;
+  cancel: () => Promise<void>;
   clear: () => void;
   reset: () => void;
 }
@@ -180,6 +181,7 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => {
   };
 
   socket.on("execution_started", onExecution);
+  socket.on("execution_updated", onExecution);
   socket.on("execution_done", onDone);
   socket.on("node_started", onNodeRun);
   socket.on("node_finished", onNodeRun);
@@ -189,6 +191,7 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => {
   // Vite HMR re-runs this module against the same socket; don't double-bind.
   import.meta.hot?.dispose(() => {
     socket.off("execution_started", onExecution);
+    socket.off("execution_updated", onExecution);
     socket.off("execution_done", onDone);
     socket.off("node_started", onNodeRun);
     socket.off("node_finished", onNodeRun);
@@ -243,6 +246,18 @@ export const useExecutionStore = create<ExecutionStore>((set, get) => {
         // nothing to resume
       } finally {
         if (gen === generation) busy = false;
+      }
+    },
+
+    cancel: async () => {
+      const id = following;
+      const current = get().execution;
+      if (!id || !current || !isActive(current) || current.status === "cancelling") return;
+      try {
+        apply(await api<Execution>(`/executions/${id}/cancel`, { method: "POST" }));
+      } catch (e) {
+        if (e instanceof ApiError && e.status === 409) void reconcile(id);
+        else set({ error: messageOf(e) });
       }
     },
 

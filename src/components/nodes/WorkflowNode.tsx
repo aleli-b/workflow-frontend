@@ -9,15 +9,15 @@ const RUN_BORDER: Record<NodeRunStatus, string> = {
   success: "border-green-500",
   failed: "border-red-500",
   skipped: "border-muted-foreground opacity-60",
+  cancelled: "border-amber-500",
 };
 
 export default function WorkflowNode({ id, type, data, selected }: NodeProps) {
   const run = useExecutionStore((s) =>
     s.execution?.node_executions?.findLast((n) => n.node_id === id),
   );
-  const active = useExecutionStore(
-    (s) =>
-      s.execution?.status === "pending" || s.execution?.status === "running",
+  const active = useExecutionStore((s) =>
+    ["pending", "running", "cancelling"].includes(s.execution?.status ?? ""),
   );
   const Icon = NODE_ICONS[type as NodeKind];
 

@@ -1,4 +1,4 @@
-import { PlayIcon } from "lucide-react";
+import { PlayIcon, SquareIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { NODE_ICONS } from "@/components/nodes/nodeMeta";
 import { NODE_DEFAULTS, NODE_KINDS } from "@/lib/graph";
@@ -18,7 +18,11 @@ export default function Toolbar() {
   const clearError = useCanvasStore((s) => s.clearError);
 
   const running = useExecutionStore((s) => s.running);
+  const status = useExecutionStore((s) => s.execution?.status);
   const run = useExecutionStore((s) => s.run);
+  const cancel = useExecutionStore((s) => s.cancel);
+
+  const stopping = status === "cancelling";
 
   return (
     <div className="flex w-48 flex-col justify-between gap-2 border-r p-2">
@@ -52,12 +56,22 @@ export default function Toolbar() {
             {error}
           </button>
         )}
-        <Button
-          disabled={running || !pipelineId || nodes.length === 0}
-          onClick={() => pipelineId && run(pipelineId)}
-        >
-          <PlayIcon /> {running ? "Running…" : "Run"}
-        </Button>
+        {running ? (
+          <Button
+            variant="destructive"
+            disabled={stopping}
+            onClick={() => void cancel()}
+          >
+            <SquareIcon /> {stopping ? "Stopping…" : "Stop"}
+          </Button>
+        ) : (
+          <Button
+            disabled={!pipelineId || nodes.length === 0}
+            onClick={() => pipelineId && run(pipelineId)}
+          >
+            <PlayIcon /> Run
+          </Button>
+        )}
         <Button
           variant="outline"
           disabled={nodes.length === 0 || running}

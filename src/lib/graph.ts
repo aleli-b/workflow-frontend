@@ -13,9 +13,10 @@ export const NODE_DEFAULTS: Record<
 
 export const NODE_KINDS = Object.keys(NODE_DEFAULTS) as NodeKind[];
 
-export type ExecutionStatus = "pending" | "running" | "success" | "failed";
+export type ExecutionStatus =
+  | "pending" | "running" | "cancelling" | "success" | "failed" | "cancelled";
 
-export type NodeRunStatus = "started" | "success" | "failed" | "skipped";
+export type NodeRunStatus = "started" | "success" | "failed" | "skipped" | "cancelled";;
 
 export interface NodeRun {
   id: string;
